@@ -1,30 +1,30 @@
 require("dotenv").config();
 import bodyParser from "body-parser";
 import express from "express";
-const { Pool, Client } = require('pg')
+import { PrismaClient }  from"@prisma/client";
 
-// Connect to the database using the DATABASE_URL environment
-//   variable injected by Railway
-const pool = new Pool({
-  user: process.env.PGUSER,
-  host: process.env.PGHOST,
-  database: process.env.PGDATABASE,
-  password: process.env.PGPASSWORD,
-  port: process.env.PGPORT,
-})
-
+const prisma = new PrismaClient();
 
 const app = express();
-const port = process.env.PGPORT || 3333;
+const port = process.env.PORT || 3333;
 
 app.use(bodyParser.json());
 app.use(bodyParser.raw({ type: "application/vnd.custom-type" }));
 app.use(bodyParser.text({ type: "text/html" }));
 
-app.get("/", async (req, res) => {
-  const { rows } = await pool.query("SELECT NOW()");
-  // const { rows } = await pool.query("SELECT * from test");
-  res.send(rows);
+app.post("/", async (req, res) => {
+  const user = await prisma.user.create({
+    data: {
+      name: 'Aiman',
+      email: 'sdswds@gmail.com',
+    }
+  });
+  res.send(user);
+});
+
+app.get('/', async (req, res) => {
+  const user = await prisma.user.findMany();
+  res.json(user);
 });
 
 app.listen(port, () => {
