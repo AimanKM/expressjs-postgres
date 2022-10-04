@@ -15,5 +15,6 @@ The server started simply returns the current time in the database. The SQL
 query is located in `src/index.js`.
 
 ## prisma
+yarn build 
 npx prisma migrate dev --name init
 npx prisma generate
