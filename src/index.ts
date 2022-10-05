@@ -1,12 +1,9 @@
 require("dotenv").config();
 import bodyParser from "body-parser";
 import express from "express";
-import authRouter from "./routes/auth";
-import { PrismaClient } from "@prisma/client";
 const timeout = require("connect-timeout");
-// const userRouter = require("./routes/users");
-
-const prisma = new PrismaClient();
+import authRouter from "./routes/auth";
+import userRouter from "./routes/users";
 
 const app = express();
 const port = process.env.PORT|| 3333;
@@ -17,7 +14,7 @@ app.use(bodyParser.raw({ type: "application/vnd.custom-type" }));
 app.use(bodyParser.text({ type: "text/html" }));
 
 app.use("/api/auth", authRouter, express.urlencoded({ extended: true }));
-// app.use("/api/users", userRouter);
+app.use("/api/users", userRouter);
 
 app.get("/", (_, res) => {
   res.json({ success: true, message: "API Server is up" });

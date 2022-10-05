@@ -1,4 +1,4 @@
-import express, { request, response } from "express";
+import express from "express";
 import { PrismaClient } from "@prisma/client";
 import { emailFormat, removeUndefinedValues } from "./helpers/validations";
 import { checkAccessToken, gitUser, gitAccessToken } from "./helpers/checkUser";
