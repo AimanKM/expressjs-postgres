@@ -1,7 +1,7 @@
 import express from "express";
 import { PrismaClient } from "@prisma/client";
-import { emailFormat, removeUndefinedValues } from "./helpers/validations";
 import { checkAccessToken, gitUser, gitAccessToken } from "./helpers/checkUser";
+import { emailFormat, removeUndefinedValues } from "./helpers/validations";
 import { isEmpty } from "lodash";
 
 const routes = express.Router();
@@ -57,7 +57,7 @@ routes.get(
   }
 );
 
-// API check USER
+// API Edit USER
 routes.put(
   "/user",
   (req, res, next) => checkAccessToken(req, res, next),
