@@ -1,15 +1,15 @@
 require("dotenv").config();
 import bodyParser from "body-parser";
 import express from "express";
+import authRouter from "./routes/auth";
 import { PrismaClient } from "@prisma/client";
 const timeout = require("connect-timeout");
 // const userRouter = require("./routes/users");
-const authRouter = require("./routes/auth");
 
 const prisma = new PrismaClient();
 
 const app = express();
-const port = process.env.PORTww || 3333;
+const port = process.env.PORT|| 3333;
 
 app.use(timeout("120s"));
 app.use(bodyParser.json());
