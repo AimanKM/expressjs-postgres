@@ -8,7 +8,7 @@ import { userSelect } from "./helpers/fields";
 const routes = express.Router();
 const prisma = new PrismaClient();
 
-// API GET USERS
+// API GET USERS API= /api/users
 routes.get(
   "/",
   (req, res, next) => checkAccessToken(req, res, next),
@@ -19,7 +19,7 @@ routes.get(
   }
 );
 
-// API Add USER
+// API Add USER API= /api/users/add
 routes.post(
   "/add",
   (req, res, next) => checkAccessToken(req, res, next),
@@ -49,6 +49,31 @@ routes.post(
           });
       } else {
         res.status(400).json({ message: "Email already in use" });
+      }
+    });
+  }
+);
+
+// API DELETE USER API= /api/users/delete
+routes.delete(
+  "/delete",
+  (req, res, next) => checkAccessToken(req, res, next),
+  (req, res) => {
+    const { userId } = req.query;
+    if (!userId) {
+      return res.status(400).send({ message: "There is an error in the data" });
+    }
+    prisma.users.findFirst({ where: { id: +userId } }).then((user) => {
+      if (user) {
+        prisma.access.deleteMany({ where: { userId: user.id } }).then(() => {
+          prisma.users.delete({ where: { id: user.id } }).then(() => {
+            return res
+              .status(200)
+              .send({ message: "User removed successfully" });
+          });
+        });
+      } else {
+        return res.status(400).send({ message: "User not found" });
       }
     });
   }
