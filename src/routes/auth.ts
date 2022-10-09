@@ -7,7 +7,7 @@ import { isEmpty } from "lodash";
 const routes = express.Router();
 const prisma = new PrismaClient();
 
-// API LOGIN
+// API LOGIN API= /api/auth/login
 routes.post("/login", (req, res) => {
   const { email, password } = req.body;
   if (!emailFormat(email)) {
@@ -23,7 +23,7 @@ routes.post("/login", (req, res) => {
   });
 });
 
-// API LOGOUT
+// API LOGOUT API= /api/auth/logout
 routes.post(
   "/logout",
   (req, res, next) => checkAccessToken(req, res, next),
@@ -37,7 +37,7 @@ routes.post(
   }
 );
 
-// API GET USER
+// API GET USER API= /api/auth/user
 routes.get(
   "/user",
   (req, res, next) => checkAccessToken(req, res, next),
@@ -57,7 +57,7 @@ routes.get(
   }
 );
 
-// API Edit USER
+// API Edit USER API= /api/auth/user
 routes.put(
   "/user",
   (req, res, next) => checkAccessToken(req, res, next),
