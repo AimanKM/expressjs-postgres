@@ -23,7 +23,7 @@ export const checkAccessToken = (
 };
 
 export const gitUser = async (accessToken: String) => {
-  return prisma.user.findFirst({
+  return prisma.users.findFirst({
     where: { accesses: { some: { id: accessToken.toString() } } },
   });
   // return gitAccessToken(accessToken).then((access) => {
