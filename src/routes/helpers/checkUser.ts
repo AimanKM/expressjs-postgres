@@ -1,6 +1,7 @@
-import express, { Request, Response } from "express";
+import { Request, Response } from "express";
 import { PrismaClient } from "@prisma/client";
 import { isEmpty } from "lodash";
+import { userSelect } from "./fields";
 
 const prisma = new PrismaClient();
 
@@ -22,11 +23,21 @@ export const checkAccessToken = (
   } else res.status(401).json({ message: "Unauthorized" });
 };
 
-export const gitUser = async (accessToken: String) => {
-  return prisma.users.findFirst({
-    where: { accesses: { some: { id: accessToken.toString() } } },
-  });
-  // return gitAccessToken(accessToken).then((access) => {
-  //   return prisma.user.findFirst({ where: { id: access?.userId! } });
-  // });
+export const gitUser = async (key: String, data: String | Number) => {
+  if (key === "access-token" && typeof data === "string") {
+    return prisma.users.findFirst({
+      select: userSelect,
+      where: { accesses: { some: { id: data } } },
+    });
+  }
+  if (key === "id" && typeof data === "number") {
+    return prisma.users.findFirst({ select: userSelect, where: { id: data } });
+  }
+  if (key === "email" && typeof data === "string") {
+    return prisma.users.findFirst({
+      select: userSelect,
+      where: { email: data },
+    });
+  }
+  return false;
 };
