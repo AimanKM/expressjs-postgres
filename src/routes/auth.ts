@@ -1,8 +1,10 @@
 import express from "express";
 import { PrismaClient } from "@prisma/client";
-import { checkAccessToken, gitUser, gitAccessToken } from "./helpers/checkUser";
-import { emailFormat, removeUndefinedValues } from "./helpers/validations";
 import { isEmpty } from "lodash";
+import { checkAccessToken, gitUser, gitAccessToken } from "./helpers/checkUser";
+import { emailFormat } from "./helpers/validations";
+import { removeUndefinedValues } from "./helpers/function";
+import { userSelect } from "./helpers/fields";
 
 const routes = express.Router();
 const prisma = new PrismaClient();
@@ -43,16 +45,8 @@ routes.get(
   (req, res, next) => checkAccessToken(req, res, next),
   (req, res) => {
     const accessToken = req.headers["access-token"];
-    gitUser(accessToken?.toString()!).then((uesr) => {
-      res.status(200).json({
-        user: {
-          id: uesr?.id,
-          role: uesr?.role,
-          email: uesr?.email,
-          photoURL: uesr?.photoURL,
-          display_name: uesr?.display_name,
-        },
-      });
+    gitUser("access-token", accessToken?.toString()!).then((uesr) => {
+      res.status(200).json({ user: { uesr } });
     });
   }
 );
@@ -69,6 +63,7 @@ routes.put(
       gitAccessToken(accessToken.toString()).then((uesr) => {
         prisma.users
           .update({
+            select: userSelect,
             where: { id: uesr?.userId! },
             data: data,
           })
