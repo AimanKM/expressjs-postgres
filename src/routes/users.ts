@@ -13,14 +13,15 @@ routes.get(
   "/",
   (req, res, next) => checkAccessToken(req, res, next),
   (_, res) => {
-    prisma.user.findMany({ select: userSelect }).then((users) => {
+    prisma.users.findMany({ select: userSelect }).then((users) => {
       res.status(200).json(users);
     });
   }
 );
 
-// API GET USERS
-routes.post("/add",
+// API Add USER
+routes.post(
+  "/add",
   (req, res, next) => checkAccessToken(req, res, next),
   (req, res) => {
     const { email, password, password_confirm, display_name } = req.body;
@@ -28,19 +29,28 @@ routes.post("/add",
       return res.status(400).json({ message: "Invalid email address" });
     }
     if (!email || !password || !display_name) {
-      return res.status(400).json({ message: "Email Password and Display Name are Required" });
+      return res
+        .status(400)
+        .json({ message: "Email Password and Display Name are Required" });
     }
     if (password !== password_confirm) {
       return res.status(400).json({ message: "Password does not match" });
     }
-    prisma.user.findFirst({ where: email}).then((userExists)=>{
+    prisma.users.findFirst({ where: { email } }).then((userExists) => {
       if (isEmpty(userExists)) {
-        res.status(200).json({ message: "Successfully create a user" })
+        prisma.users
+          .create({
+            data: { email, role: 0, password, display_name },
+          })
+          .then((uesr) => {
+            res
+              .status(200)
+              .json({ message: "Successfully create a user", data: { uesr } });
+          });
       } else {
         res.status(400).json({ message: "Email already in use" });
       }
-    })
-    
+    });
   }
 );
 export default routes;

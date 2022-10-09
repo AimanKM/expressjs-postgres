@@ -13,7 +13,7 @@ routes.post("/login", (req, res) => {
   if (!emailFormat(email)) {
     return res.status(400).json({ message: "Invalid email address" });
   }
-  prisma.user.findUnique({ where: { email } }).then((user) => {
+  prisma.users.findUnique({ where: { email } }).then((user) => {
     if (user?.id && user?.password === password) {
       prisma.access.create({ data: { userId: user?.id } }).then((access) => {
         return res.status(200).json({ accessToken: access.id });
@@ -67,7 +67,7 @@ routes.put(
     const data = removeUndefinedValues({ photoURL, display_name });
     if (!isEmpty(data)) {
       gitAccessToken(accessToken.toString()).then((uesr) => {
-        prisma.user
+        prisma.users
           .update({
             where: { id: uesr?.userId! },
             data: data,
