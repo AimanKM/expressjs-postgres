@@ -39,5 +39,5 @@ export const gitUser = async (key: String, data: String | Number) => {
       where: { email: data },
     });
   }
-  return false;
+  return `Error type is ${typeof data} and key is ${key}`;
 };

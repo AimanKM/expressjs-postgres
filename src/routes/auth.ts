@@ -45,8 +45,13 @@ routes.get(
   (req, res, next) => checkAccessToken(req, res, next),
   (req, res) => {
     const accessToken = req.headers["access-token"];
-    gitUser("access-token", accessToken?.toString()!).then((uesr) => {
-      res.status(200).json({ user: { uesr } });
+    gitUser("access-token", accessToken?.toString()!).then((user) => {
+      if (typeof user == "string") {
+        return res
+          .status(500)
+          .send({ message: "Something went wrong on server!" });
+      }
+      res.status(200).json({ user: { user } });
     });
   }
 );

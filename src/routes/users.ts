@@ -5,6 +5,7 @@ import { checkAccessToken, gitUser, gitAccessToken } from "./helpers/checkUser";
 import { emailFormat } from "./helpers/validations";
 import { userSelect } from "./helpers/fields";
 import { removeUndefinedValues } from "./helpers/function";
+import { GitUser } from "./types/user";
 
 const routes = express.Router();
 const prisma = new PrismaClient();
@@ -20,17 +21,16 @@ routes.get(
   }
 );
 
-// API INDEX USER API= /api/users/user
+// API INDEX USER API= /api/users/:id
 routes.get(
-  "/user",
+  "/:id",
   (req, res, next) => checkAccessToken(req, res, next),
   (req, res) => {
-    const { id } = req.query;
-    if (!id) {
-      return res.status(400).send({ message: "There is an error in the data" });
-    }
-    gitUser("id", id.toString()).then((user) => {
-      res.status(200).json(user);
+    const id = req.params.id;
+    gitUser("id", +id).then((user) => {
+      if (user) {
+        res.status(200).json(user);
+      } else res.status(400).send({ message: "User not found" });
     });
   }
 );
@@ -72,17 +72,19 @@ routes.post(
   }
 );
 
-// API DELETE USER API= /api/users/delete
+// API DELETE USER API= /api/users/:id
 routes.delete(
-  "/delete",
+  "/:id",
   (req, res, next) => checkAccessToken(req, res, next),
   (req, res) => {
-    const { id } = req.query;
-    if (!id) {
-      return res.status(400).send({ message: "There is an error in the data" });
-    }
+    const id = req.params.id;
     gitUser("id", id.toString()).then((user) => {
-      if (user) {
+      if (typeof user == "string") {
+        return res
+          .status(500)
+          .send({ message: "Something went wrong on server!" });
+      }
+      if (user && typeof user !== "string") {
         prisma.access.deleteMany({ where: { userId: user.id } }).then(() => {
           prisma.users
             .delete({ select: userSelect, where: { id: user.id } })
@@ -99,31 +101,23 @@ routes.delete(
   }
 );
 
-// API Edit USER API= /api/users/edit
+// API Edit USER API= /api/users/id
 routes.put(
-  "/edit",
+  "/id",
   (req, res, next) => checkAccessToken(req, res, next),
   (req, res) => {
-    const { id } = req.query;
+    const id = req.params.id;
     const { display_name, photoURL } = req.body;
     const data = removeUndefinedValues({ photoURL, display_name });
 
-    if (!id) {
-      return res.status(400).send({ message: "There is an error in the data" });
-    }
     if (!isEmpty(data)) {
-      type User = {
-        id: number;
-        createdAt: Date;
-        updatedAt: Date;
-        email: string;
-        role: number;
-        photoURL: string | null;
-        display_name: string | null;
-      } | null;
-
-      gitUser("id", +id).then((user: User | false) => {
-        if (user) {
+      gitUser("id", +id).then((user: GitUser | string) => {
+        if (typeof user == "string") {
+          return res
+            .status(500)
+            .send({ message: "Something went wrong on server!" });
+        }
+        if (user && typeof user !== "string") {
           prisma.users
             .update({
               select: userSelect,
@@ -135,9 +129,9 @@ routes.put(
                 .status(200)
                 .json({ message: "Successfully edit a user", data });
             });
-        }
+        } else res.status(400).send({ message: "User not found" });
       });
-    } else res.status(500).json({ message: "Successfully edit a user" });
+    } else res.status(500).json({ message: "no data" });
   }
 );
 export default routes;

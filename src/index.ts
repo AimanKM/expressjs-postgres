@@ -20,6 +20,4 @@ app.get("/", (_, res) => {
   res.json({ success: true, message: "API Server is up" });
 });
 
-app.listen(port, () => {
-  console.log(`Example app listening at http://localhost:${port}`);
-});
+app.listen(port);
