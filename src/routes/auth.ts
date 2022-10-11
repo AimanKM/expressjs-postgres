@@ -25,6 +25,39 @@ routes.post("/login", (req, res) => {
   });
 });
 
+// API LOGIN API= /api/auth/sign_up
+routes.post("/sign_up", (req, res) => {
+  const { email, password, password_confirm, display_name } = req.body;
+  if (!emailFormat(email)) {
+    return res.status(400).json({ message: "Invalid email address" });
+  }
+  if (!email || !password || !display_name) {
+    return res
+      .status(400)
+      .json({ message: "Email Password and Display Name are Required" });
+  }
+  if (password !== password_confirm) {
+    return res.status(400).json({ message: "Password does not match" });
+  }
+  gitUser("email", email.toString()).then((userExists) => {
+    if (isEmpty(userExists)) {
+      prisma.users
+        .create({
+          select: userSelect,
+          data: { email, role: 0, password, display_name },
+        })
+        .then((uesr) => {
+          res.status(200).json({
+            message: "Successfully create a user",
+            data: { uesr },
+          });
+        });
+    } else {
+      res.status(400).json({ message: "Email already in use" });
+    }
+  });
+});
+
 // API LOGOUT API= /api/auth/logout
 routes.post(
   "/logout",
