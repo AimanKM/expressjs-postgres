@@ -2,13 +2,13 @@
   "name": "expressjs-postgres",
   "private": true,
   "version": "1.0.0",
-  "main": "dist/index.js",
-  "author": "Jake Runzer",
+  "main": "index.ts",
+  "author": "",
   "license": "MIT",
   "scripts": {
-    "dev": "nodemon src/index.ts",
-    "build": "tsc",
-    "start": "node dist/index.js"
+    "build": "yarn tsc",
+    "start": "node dist/index.js",
+    "dev": "nodemon src/index.ts"
   },
   "dependencies": {
     "@prisma/client": "4.4.0",
