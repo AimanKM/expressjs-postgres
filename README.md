@@ -6,7 +6,7 @@ description: An ExpressJS server that connects to a PostgreSQL database
 ## 💁‍♀️ How to use
 
 - Install dependencies `yarn`
-- Start the server `railway run yarn dev`
+- Start the server `run yarn dev`
 
 ## 📝 Notes
 
